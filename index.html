@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>でんしゃクイズ</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <meta name="theme-color" content="#0077cc">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: #f0f8ff;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    #app {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 15px rgba(0,0,0,0.08);
+    }
+    header {
+      background: #0077cc;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .btn-home {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid #fff;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    main {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .screen { display: none; width: 100%; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+    /* トップ画面のモードボタン */
+    .mode-btn {
+      width: 100%;
+      padding: 24px 16px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+      transition: transform 0.1s;
+    }
+    .mode-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+    .mode-visual { background: linear-gradient(135deg, #ff7e5f, #feb47b); }
+    .mode-oral { background: linear-gradient(135deg, #43cea2, #185a9d); }
+    .mode-sub { display: block; font-size: 0.9rem; font-weight: normal; margin-top: 6px; opacity: 0.95; }
+
+    /* クイズ共通 */
+    .progress { font-size: 0.95rem; color: #666; margin-bottom: 10px; font-weight: bold; }
+    .question-box {
+      background: #fff9e6;
+      border: 3px solid #ffd166;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      font-size: 1.25rem;
+      font-weight: bold;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .speak-btn {
+      background: #ffd166;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .illustration-box {
+      width: 100%;
+      height: 200px;
+      background: #f8fafc;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 2px solid #e2e8f0;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .illustration-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    /* 選択肢ボタン */
+    .choices { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .choice-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      background: #fff;
+      border: 3px solid #0077cc;
+      color: #0077cc;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .choice-btn:active { background: #e6f2ff; }
+
+    /* 口頭モード用 */
+    .hint-area {
+      width: 100%;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+    .answer-list { display: none; margin-top: 10px; text-align: left; color: #0f172a; font-weight: bold; }
+    .answer-list.show { display: block; }
+    .btn-success {
+      width: 100%;
+      padding: 20px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      background: #ff595e;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 5px 0 #c92a2a;
+      cursor: pointer;
+    }
+
+    /* フィードバック・クリア画面 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      padding: 28px;
+      border-radius: 24px;
+      text-align: center;
+      width: 85%;
+      max-width: 360px;
+    }
+    .big-mark { font-size: 4rem; line-height: 1.1; margin-bottom: 10px; }
+    .next-btn {
+      margin-top: 16px;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: #0077cc;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🚃 でんしゃクイズ</h1>
+    <button class="btn-home" onclick="goHome()">はじめにもどる</button>
+  </header>
+
+  <main>
+    <!-- 1. トップ画面 -->
+    <div id="screen-home" class="screen active">
+      <p style="font-size:1.1rem; font-weight:bold; margin-bottom:16px;">どの クイズで あそぶ？</p>
+      <button class="mode-btn mode-visual" onclick="startQuiz('visual')">
+        🖼️ これ な〜んだ？
+        <span class="mode-sub">えを みて こたえを タップ！</span>
+      </button>
+      <button class="mode-btn mode-oral" onclick="startQuiz('oral')">
+        🗣️ いくつ いえるかな？
+        <span class="mode-sub">おうちの人と おしゃべりクイズ！</span>
+      </button>
+    </div>
+
+    <!-- 2. クイズ画面 -->
+    <div id="screen-quiz" class="screen">
+      <div class="progress" id="progress-text">だい 1 もん / 3 もん</div>
+      <div class="question-box">
+        <div id="question-text">もんだいぶん</div>
+        <button class="speak-btn" onclick="speakQuestion()">🔊 よみあげる</button>
+      </div>
+
+      <!-- 絵当てモード用 -->
+      <div id="visual-area" style="width:100%; display:none;">
+        <div class="illustration-box" id="train-image-box"></div>
+        <div class="choices" id="choices-container"></div>
+      </div>
+
+      <!-- 口頭チャレンジモード用 -->
+      <div id="oral-area" style="width:100%; display:none;">
+        <div class="hint-area">
+          <button onclick="toggleAnswers()" style="padding:6px 12px; border-radius:8px; border:1px solid #94a3b8; background:#fff; cursor:pointer;">
+            👀 おうちのひと用（こたえの例をみる）
+          </button>
+          <div class="answer-list" id="oral-answers"></div>
+        </div>
+        <button class="btn-success" onclick="completeOral()">⭐ いえた！つぎへ</button>
+      </div>
+    </div>
+
+    <!-- 3. クリア画面 -->
+    <div id="screen-result" class="screen">
+      <div style="font-size:4rem;">🏆</div>
+      <h2 style="color:#ff7e5f; font-size:1.6rem;">ぜんもん クリア！</h2>
+      <p style="font-size:1.1rem; line-height:1.6;">すごい！<br>でんしゃ はかせ だね！</p>
+      <button class="mode-btn mode-visual" onclick="goHome()">もういちど あそぶ</button>
+    </div>
+  </main>
+</div>
+
+<!-- 正解・不正解ポップアップ -->
+<div class="overlay" id="feedback-overlay">
+  <div class="modal">
+    <div class="big-mark" id="feedback-mark">⭕</div>
+    <div id="feedback-text" style="font-size:1.2rem; font-weight:bold;">せいかい！</div>
+    <button class="next-btn" id="feedback-next-btn" onclick="nextQuestion()">つぎの もんだいへ</button>
+  </div>
+</div>
+
+<script>
+  // ▼ クイズデータ（image に images/フォルダ内のファイル名を指定します）
+  const QUIZ_DATA = {
+    visual: [
+      {
+        question: "この でんしゃは なんでしょう？",
+        image: "./images/komachi.jpg",
+        choices: ["しんかんせん こまち", "せいぶせん ラビュー", "かもつれっしゃ きんたろう"],
+        answer: 0,
+        comment: "せいかい！あかい しんかんせん『こまち』だね！"
+      },
+      {
+        question: "この でんしゃは どこの せんかな？",
+        image: "./images/seibu.jpg",
+        choices: ["とうきゅうせん", "せいぶせん（スマイルトレイン）", "おおさかかんじょうせん"],
+        answer: 1,
+        comment: "せいかい！せいぶせんの 30000けい だね！"
+      },
+      {
+        question: "まっかで パワフルな かもつれっしゃは どれ？",
+        image: "./images/redthunder.jpg",
+        choices: ["ももたろう", "ドクターイエロー", "レッドサンダー"],
+        answer: 2,
+        comment: "せいかい！あかい かもつれっしゃ『レッドサンダー』！"
+      }
+    ],
+    oral: [
+      {
+        question: "あかい かもつれっしゃを 2つ こたえてね！",
+        examples: ["・EF510 レッドサンダー", "・EH500 きんたろう（金太郎）", "・DD51 / DF200 レッドベア など"]
+      },
+      {
+        question: "せいぶいけぶくろせんの でんしゃを 3つ こたえてね！",
+        examples: ["・とっきゅう ラビュー（Laview）", "・スマイルトレイン（30000けい）", "・40000けい / 2000けい（きいろいでんしゃ）など"]
+      },
+      {
+        question: "しんかんせんの なまえを 3つ いえるかな？",
+        examples: ["・はやぶさ", "・こまち", "・かがやき / のぞみ / ドクターイエロー など"]
+      }
+    ]
+  };
+
+  let currentMode = '';
+  let currentIndex = 0;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goHome() {
+    window.speechSynthesis.cancel();
+    showScreen('screen-home');
+  }
+
+  function startQuiz(mode) {
+    currentMode = mode;
+    currentIndex = 0;
+    showScreen('screen-quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const list = QUIZ_DATA[currentMode];
+    const item = list[currentIndex];
+    document.getElementById('progress-text').textContent = `だい ${currentIndex + 1} もん / ${list.length} もん`;
+    document.getElementById('question-text').textContent = item.question;
+
+    if (currentMode === 'visual') {
+      document.getElementById('visual-area').style.display = 'block';
+      document.getElementById('oral-area').style.display = 'none';
+
+      const imgBox = document.getElementById('train-image-box');
+      imgBox.innerHTML = `<img src="${item.image}" alt="でんしゃ" onerror="this.outerHTML='<div style=\\'color:#64748b;font-size:0.9rem;\\'>📷 画像準備中<br>(${item.image})</div>'">`;
+
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+      item.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice;
+        btn.onclick = () => checkVisualAnswer(idx);
+        container.appendChild(btn);
+      });
+    } else {
+      document.getElementById('visual-area').style.display = 'none';
+      document.getElementById('oral-area').style.display = 'block';
+      const ansEl = document.getElementById('oral-answers');
+      ansEl.classList.remove('show');
+      ansEl.innerHTML = item.examples.join('<br>');
+    }
+  }
+
+  function speakQuestion() {
+    window.speechSynthesis.cancel();
+    const text = document.getElementById('question-text').textContent;
+    const uttr = new SpeechSynthesisUtterance(text);
+    uttr.lang = 'ja-JP';
+    uttr.rate = 0.9;
+    window.speechSynthesis.speak(uttr);
+  }
+
+  function checkVisualAnswer(selectedIdx) {
+    const item = QUIZ_DATA.visual[currentIndex];
+    const isCorrect = selectedIdx === item.answer;
+    playTone(isCorrect ? 'correct' : 'wrong');
+
+    document.getElementById('feedback-mark').textContent = isCorrect ? '⭕' : '🤔';
+    document.getElementById('feedback-text').textContent = isCorrect ? item.comment : 'おしい！もういちど えらんでみよう！';
+    const nextBtn = document.getElementById('feedback-next-btn');
+
+    if (isCorrect) {
+      nextBtn.textContent = 'つぎへ すすむ';
+      nextBtn.onclick = () => {
+        document.getElementById('feedback-overlay').classList.remove('show');
+        nextQuestion();
+      };
+    } else {
+      nextBtn.textContent = 'もういちど';
+      nextBtn.onclick = () => {
+        document.getElementById('feedback-overlay').classList.remove('show');
+      };
+    }
+    document.getElementById('feedback-overlay').classList.add('show');
+  }
+
+  function toggleAnswers() {
+    document.getElementById('oral-answers').classList.toggle('show');
+  }
+
+  function completeOral() {
+    playTone('correct');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < QUIZ_DATA[currentMode].length) {
+      renderQuestion();
+    } else {
+      playTone('fanfare');
+      showScreen('screen-result');
+    }
+  }
+
+  function playTone(type) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    const playNote = (freq, start, duration) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.stop(start + duration);
+    };
+    if (type === 'correct') {
+      playNote(880, now, 0.15);
+      playNote(659.25, now + 0.15, 0.4);
+    } else if (type === 'wrong') {
+      playNote(220, now, 0.25);
+    } else if (type === 'fanfare') {
+      playNote(523.25, now, 0.15);
+      playNote(659.25, now + 0.15, 0.15);
+      playNote(783.99, now + 0.3, 0.15);
+      playNote(1046.50, now + 0.45, 0.5);
+    }
+  }
+
+  // PWA用 Service Worker の登録
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+    });
+  }
+</script>
+</body>
+</html>
