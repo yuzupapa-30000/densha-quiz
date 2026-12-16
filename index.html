@@ -358,7 +358,18 @@
   };
 
   let currentMode = '';
+  let currentList = [];
   let currentIndex = 0;
+
+  // 配列をランダムにシャッフルする関数（Fisher-Yates法）
+  function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -372,15 +383,15 @@
 
   function startQuiz(mode) {
     currentMode = mode;
+    currentList = shuffleArray(QUIZ_DATA[mode]);
     currentIndex = 0;
     showScreen('screen-quiz');
     renderQuestion();
   }
 
   function renderQuestion() {
-    const list = QUIZ_DATA[currentMode];
-    const item = list[currentIndex];
-    document.getElementById('progress-text').textContent = `だい ${currentIndex + 1} もん / ${list.length} もん`;
+    const item = currentList[currentIndex];
+    document.getElementById('progress-text').textContent = `だい ${currentIndex + 1} もん / ${currentList.length} もん`;
     document.getElementById('question-text').textContent = item.question;
 
     if (currentMode === 'visual') {
@@ -390,13 +401,18 @@
       const imgBox = document.getElementById('train-image-box');
       imgBox.innerHTML = `<img src="${item.image}" alt="でんしゃ" onerror="this.outerHTML='<div style=\\'color:#64748b;font-size:0.9rem;\\'>📷 画像準備中<br>(${item.image})</div>'">`;
 
+      // 選択肢もシャッフルして表示
+      const shuffledChoices = shuffleArray(
+        item.choices.map((text, idx) => ({ text, isCorrect: idx === item.answer }))
+      );
+
       const container = document.getElementById('choices-container');
       container.innerHTML = '';
-      item.choices.forEach((choice, idx) => {
+      shuffledChoices.forEach((choiceObj) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
-        btn.textContent = choice;
-        btn.onclick = () => checkVisualAnswer(idx);
+        btn.textContent = choiceObj.text;
+        btn.onclick = () => checkVisualAnswer(choiceObj.isCorrect);
         container.appendChild(btn);
       });
     } else {
@@ -417,9 +433,8 @@
     window.speechSynthesis.speak(uttr);
   }
 
-  function checkVisualAnswer(selectedIdx) {
-    const item = QUIZ_DATA.visual[currentIndex];
-    const isCorrect = selectedIdx === item.answer;
+  function checkVisualAnswer(isCorrect) {
+    const item = currentList[currentIndex];
     playTone(isCorrect ? 'correct' : 'wrong');
 
     document.getElementById('feedback-mark').textContent = isCorrect ? '⭕' : '🤔';
@@ -452,7 +467,7 @@
 
   function nextQuestion() {
     currentIndex++;
-    if (currentIndex < QUIZ_DATA[currentMode].length) {
+    if (currentIndex < currentList.length) {
       renderQuestion();
     } else {
       playTone('fanfare');
