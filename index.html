@@ -20,7 +20,7 @@
     }
     #app {
       width: 100%;
-      max-width: 480px;
+      max-width: 640px;
       background: #fff;
       min-height: 100vh;
       display: flex;
@@ -34,6 +34,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
     header h1 { margin: 0; font-size: 1.2rem; }
     .btn-home {
@@ -60,8 +63,9 @@
     /* トップ画面のモードボタン */
     .mode-btn {
       width: 100%;
-      padding: 24px 16px;
-      margin: 12px 0;
+      max-width: 440px;
+      padding: 22px 16px;
+      margin: 10px 0;
       border: none;
       border-radius: 20px;
       font-size: 1.3rem;
@@ -74,6 +78,7 @@
     .mode-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
     .mode-visual { background: linear-gradient(135deg, #ff7e5f, #feb47b); }
     .mode-oral { background: linear-gradient(135deg, #43cea2, #185a9d); }
+    .mode-aiueo { background: linear-gradient(135deg, #f6d365, #fda085); color: #333; }
     .mode-sub { display: block; font-size: 0.9rem; font-weight: normal; margin-top: 6px; opacity: 0.95; }
 
     /* クイズ共通 */
@@ -84,6 +89,7 @@
       border-radius: 16px;
       padding: 16px;
       width: 100%;
+      max-width: 440px;
       font-size: 1.25rem;
       font-weight: bold;
       line-height: 1.5;
@@ -101,13 +107,14 @@
     }
     .illustration-box {
       width: 100%;
-      height: 200px;
+      max-width: 440px;
+      height: 210px;
       background: #f8fafc;
       border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
+      margin: 0 auto 20px;
       border: 2px solid #e2e8f0;
       overflow: hidden;
       padding: 8px;
@@ -120,7 +127,7 @@
     }
 
     /* 選択肢ボタン */
-    .choices { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .choices { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; margin: 0 auto; }
     .choice-btn {
       width: 100%;
       padding: 16px;
@@ -137,16 +144,18 @@
     /* 口頭モード用 */
     .hint-area {
       width: 100%;
+      max-width: 440px;
       background: #f1f5f9;
       padding: 14px;
       border-radius: 12px;
-      margin-bottom: 20px;
+      margin: 0 auto 20px;
       font-size: 1rem;
     }
     .answer-list { display: none; margin-top: 10px; text-align: left; color: #0f172a; font-weight: bold; }
     .answer-list.show { display: block; }
     .btn-success {
       width: 100%;
+      max-width: 440px;
       padding: 20px;
       font-size: 1.3rem;
       font-weight: bold;
@@ -158,7 +167,75 @@
       cursor: pointer;
     }
 
-    /* フィードバック・クリア画面 */
+    /* あいうえお表 */
+    .aiueo-row-title {
+      width: 100%;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #0077cc;
+      margin: 14px 0 6px;
+      padding-left: 6px;
+      border-left: 5px solid #ffd166;
+    }
+    .aiueo-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .aiueo-card {
+      background: #fff9e6;
+      border: 2px solid #ffd166;
+      border-radius: 12px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      min-height: 92px;
+    }
+    .aiueo-card:active { transform: scale(0.95); background: #fff0b3; }
+    .aiueo-card.empty {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      cursor: default;
+    }
+    .aiueo-char {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #ff595e;
+      line-height: 1.1;
+    }
+    .aiueo-thumb {
+      width: 100%;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+    .aiueo-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .aiueo-thumb-placeholder {
+      font-size: 1.1rem;
+      opacity: 0.4;
+    }
+    .aiueo-name {
+      font-size: 0.62rem;
+      font-weight: bold;
+      color: #333;
+      line-height: 1.15;
+      word-break: break-all;
+    }
+
+    /* ポップアップ（共通） */
     .overlay {
       position: fixed;
       inset: 0;
@@ -171,11 +248,11 @@
     .overlay.show { display: flex; }
     .modal {
       background: #fff;
-      padding: 28px;
+      padding: 24px;
       border-radius: 24px;
       text-align: center;
-      width: 85%;
-      max-width: 360px;
+      width: 88%;
+      max-width: 380px;
     }
     .big-mark { font-size: 4rem; line-height: 1.1; margin-bottom: 10px; }
     .next-btn {
@@ -189,6 +266,23 @@
       border-radius: 16px;
       cursor: pointer;
     }
+    .aiueo-modal-char {
+      font-size: 3.5rem;
+      font-weight: bold;
+      color: #ff595e;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .aiueo-modal-name {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .aiueo-modal-company {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -201,7 +295,7 @@
   <main>
     <!-- 1. トップ画面 -->
     <div id="screen-home" class="screen active">
-      <p style="font-size:1.1rem; font-weight:bold; margin-bottom:16px;">どの クイズで あそぶ？</p>
+      <p style="font-size:1.1rem; font-weight:bold; margin-bottom:14px;">どの あそびを する？</p>
       <button class="mode-btn mode-visual" onclick="startQuiz('visual')">
         🖼️ これ な〜んだ？
         <span class="mode-sub">えを みて こたえを タップ！</span>
@@ -210,11 +304,15 @@
         🗣️ いくつ いえるかな？
         <span class="mode-sub">おうちの人と おしゃべりクイズ！</span>
       </button>
+      <button class="mode-btn mode-aiueo" onclick="openAiueo()">
+        📖 あいうえおひょう
+        <span class="mode-sub">タップして でんしゃの なまえを よむよ！</span>
+      </button>
     </div>
 
     <!-- 2. クイズ画面 -->
     <div id="screen-quiz" class="screen">
-      <div class="progress" id="progress-text">だい 1 もん / 8 もん</div>
+      <div class="progress" id="progress-text">だい 1 もん / 11 もん</div>
       <div class="question-box">
         <div id="question-text">もんだいぶん</div>
         <button class="speak-btn" onclick="speakQuestion()">🔊 よみあげる</button>
@@ -238,7 +336,13 @@
       </div>
     </div>
 
-    <!-- 3. クリア画面 -->
+    <!-- 3. あいうえお表画面 -->
+    <div id="screen-aiueo" class="screen">
+      <p style="font-size:0.95rem; font-weight:bold; color:#555; margin:0 0 6px;">カードを タップすると おおきく なるよ！</p>
+      <div id="aiueo-container" style="width:100%;"></div>
+    </div>
+
+    <!-- 4. クリア画面 -->
     <div id="screen-result" class="screen">
       <div style="font-size:4rem;">🏆</div>
       <h2 style="color:#ff7e5f; font-size:1.6rem;">ぜんもん クリア！</h2>
@@ -257,111 +361,159 @@
   </div>
 </div>
 
+<!-- あいうえお詳細ポップアップ -->
+<div class="overlay" id="aiueo-overlay" onclick="closeAiueoModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="aiueo-modal-char" id="aiueo-modal-char">あ</div>
+    <div class="aiueo-modal-name" id="aiueo-modal-name">あずさ</div>
+    <div class="aiueo-modal-company" id="aiueo-modal-company">JR東日本</div>
+    <div class="illustration-box" id="aiueo-modal-img" style="height:180px; margin-bottom:12px;"></div>
+    <button class="speak-btn" onclick="speakAiueoCurrent()" style="font-size:1rem; padding:10px 20px;">🔊 もういちど きく</button>
+    <br>
+    <button class="next-btn" onclick="closeAiueoModal()" style="background:#64748b; margin-top:12px;">とじる</button>
+  </div>
+</div>
+
 <script>
   const QUIZ_DATA = {
     visual: [
-      {
-        question: "この でんしゃは なんでしょう？",
-        image: "./images/komachi.jpg",
-        choices: ["しんかんせん こまち", "せいぶせん ラビュー", "かもつれっしゃ きんたろう"],
-        answer: 0,
-        comment: "せいかい！あかい しんかんせん『こまち』だね！"
-      },
-      {
-        question: "この せいぶせんの でんしゃは なんでしょう？",
-        image: "./images/seibu.jpg",
-        choices: ["せいぶせん 2000けい", "せいぶせん 30000けい", "せいぶせん ラビュー"],
-        answer: 1,
-        comment: "せいかい！せいぶせん 30000けい だね！"
-      },
-      {
-        question: "まっかで パワフルな かもつれっしゃは どれ？",
-        image: "./images/redthunder.jpg",
-        choices: ["ももたろう", "ドクターイエロー", "レッドサンダー"],
-        answer: 2,
-        comment: "せいかい！あかい かもつれっしゃ『レッドサンダー』！"
-      },
-      {
-        question: "まるい まどが とくちょうの この とっきゅうは？",
-        image: "./images/laview.jpg",
-        choices: ["せいぶせん ラビュー", "しんかんせん はやぶさ", "とうぶせん リバティ"],
-        answer: 0,
-        comment: "せいかい！せいぶせんの とっきゅう『ラビュー』だね！"
-      },
-      {
-        question: "きいろい しゃたいが とくちょうの せいぶせんは？",
-        image: "./images/seibu2000.jpg",
-        choices: ["せいぶせん 40000けい", "せいぶせん 2000けい", "せいぶせん 30000けい"],
-        answer: 1,
-        comment: "せいかい！きいろい でんしゃ『せいぶせん 2000けい』だね！"
-      },
-      {
-        question: "きいろい しんかんせんは なんでしょう？",
-        image: "./images/doctoryellow.jpg",
-        choices: ["かがやき", "ドクターイエロー", "のぞみ"],
-        answer: 1,
-        comment: "せいかい！みつけると しあわせになる『ドクターイエロー』！"
-      },
-      {
-        question: "『S-TRAIN』でも はしる この せいぶせんは？",
-        image: "./images/seibu40000.jpg",
-        choices: ["せいぶせん 30000けい", "せいぶせん 2000けい", "せいぶせん 40000けい"],
-        answer: 2,
-        comment: "せいかい！『せいぶせん 40000けい』だね！"
-      },
-      {
-        question: "『きんたろう』の マークがついた かもつれっしゃは？",
-        image: "./images/kintaro.jpg",
-        choices: ["レッドサンダー", "ももたろう", "きんたろう"],
-        answer: 2,
-        comment: "せいかい！ちからもちの かもつれっしゃ『きんたろう』！"
-      }
+      { question: "この でんしゃは なんでしょう？", image: "./images/komachi.jpg", choices: ["しんかんせん こまち", "せいぶせん ラビュー", "かもつれっしゃ きんたろう"], answer: 0, comment: "せいかい！あかい しんかんせん『こまち』だね！" },
+      { question: "『こまち』と れんけつして はしる みどりの しんかんせんは？", image: "./images/hayabusa.jpg", choices: ["しんかんせん はやぶさ", "ドクターイエロー", "しんかんせん かがやき"], answer: 0, comment: "せいかい！みどりの しんかんせん『はやぶさ』だね！" },
+      { question: "この せいぶせんの でんしゃは なんでしょう？", image: "./images/seibu.jpg", choices: ["せいぶせん 2000けい", "せいぶせん 30000けい", "せいぶせん ラビュー"], answer: 1, comment: "せいかい！せいぶせん 30000けい だね！" },
+      { question: "とうきょうを ぐるぐる まわる、きみどりの ラインの でんしゃは？", image: "./images/yamanote.jpg", choices: ["ちゅうおうせん", "やまのてせん", "せいぶせん"], answer: 1, comment: "せいかい！きみどりの ライン『やまのてせん』だね！" },
+      { question: "まっかで パワフルな かもつれっしゃは どれ？", image: "./images/redthunder.jpg", choices: ["ももたろう", "ドクターイエロー", "レッドサンダー"], answer: 2, comment: "せいかい！あかい かもつれっしゃ『レッドサンダー』！" },
+      { question: "オレンジいろの ラインが とくちょうの でんしゃは？", image: "./images/chuo.jpg", choices: ["ちゅうおうせん", "やまのてせん", "けいおうせん"], answer: 0, comment: "せいかい！オレンジいろの『ちゅうおうせん』だね！" },
+      { question: "まるい まどが とくちょうの この とっきゅうは？", image: "./images/laview.jpg", choices: ["せいぶせん ラビュー", "しんかんせん はやぶさ", "とうぶせん リバティ"], answer: 0, comment: "せいかい！せいぶせんの とっきゅう『ラビュー』だね！" },
+      { question: "きいろい しゃたいが とくちょうの せいぶせんは？", image: "./images/seibu2000.jpg", choices: ["せいぶせん 40000けい", "せいぶせん 2000けい", "せいぶせん 30000けい"], answer: 1, comment: "せいかい！きいろい でんしゃ『せいぶせん 2000けい』だね！" },
+      { question: "きいろい しんかんせんは なんでしょう？", image: "./images/doctoryellow.jpg", choices: ["かがやき", "ドクターイエロー", "のぞみ"], answer: 1, comment: "せいかい！みつけると しあわせになる『ドクターイエロー』！" },
+      { question: "『S-TRAIN』でも はしる この せいぶせんは？", image: "./images/seibu40000.jpg", choices: ["せいぶせん 30000けい", "せいぶせん 2000けい", "せいぶせん 40000けい"], answer: 2, comment: "せいかい！『せいぶせん 40000けい』だね！" },
+      { question: "『きんたろう』の マークがついた かもつれっしゃは？", image: "./images/kintaro.jpg", choices: ["レッドサンダー", "ももたろう", "きんたろう"], answer: 2, comment: "せいかい！ちからもちの かもつれっしゃ『きんたろう』！" }
     ],
     oral: [
-      {
-        question: "あかい かもつれっしゃを 2つ こたえてね！",
-        examples: ["・EF510 レッドサンダー", "・EH500 きんたろう（金太郎）", "・DD51 / DF200 レッドベア など"]
-      },
-      {
-        question: "せいぶせんの でんしゃを 3つ こたえてね！",
-        examples: ["・とっきゅう ラビュー（Laview）", "・せいぶせん 30000けい", "・せいぶせん 40000けい / 2000けい（きいろいでんしゃ）など"]
-      },
-      {
-        question: "せいぶせんの えきの なまえを 3つ いえるかな？",
-        examples: ["・いけぶくろ / せいぶしんじゅく", "・ひばりがおか / たなし / はなこがねい", "・ところざわ / ほや / おおいずみ がくえん など"]
-      },
-      {
-        question: "しんかんせんの なまえを 3つ いえるかな？",
-        examples: ["・はやぶさ", "・こまち", "・かがやき / のぞみ / ドクターイエロー など"]
-      },
-      {
-        question: "せいぶせんと つながって はしっている ちかてつは なんでしょう？",
-        examples: ["・とうきょうメトロ ゆうらくちょうせん", "・とうきょうメトロ ふくとしんせん", "・（そのさきの とうきゅうとうよこせん・みなとみらいせん）"]
-      },
-      {
-        question: "『ももたろう』や『きんたろう』みたいに、なまえがついた かもつれっしゃを 2つ いえるかな？",
-        examples: ["・EF210 ももたろう", "・EH500 きんたろう", "・EH200 ブルーサンダー / EF510 レッドサンダー など"]
-      },
-      {
-        question: "ちかてつ（とうきょうメトロ）の せんの なまえを 2つ いえるかな？",
-        examples: ["・ぎんざせん（きいろ）", "・まるのうちせん（あか）", "・ひびやせん / ちよだせん / ゆうらくちょうせん など"]
-      },
-      {
-        question: "おおさかの でんしゃを 2つ いえるかな？",
-        examples: ["・おおさかかんじょうせん", "・はんきゅうでんしゃ（マルーン色）", "・おおさかメトロ / はんしんでんしゃ など"]
-      },
-      {
-        question: "モノレールや とっきゅうでんしゃで しっているものを 2つ いえるかな？",
-        examples: ["・とうきょうモノレール / おおさかモノレール", "・ラビュー / ロマンスカー / スカイライナー など"]
-      }
+      { question: "あかい かもつれっしゃを 2つ こたえてね！", examples: ["・EF510 レッドサンダー", "・EH500 きんたろう（金太郎）", "・DD51 / DF200 レッドベア など"] },
+      { question: "せいぶせんの でんしゃを 3つ こたえてね！", examples: ["・とっきゅう ラビュー（Laview）", "・せいぶせん 30000けい", "・せいぶせん 40000けい / 2000けい（きいろいでんしゃ）など"] },
+      { question: "せいぶせんの えきの なまえを 3つ いえるかな？", examples: ["・いけぶくろ / せいぶしんじゅく", "・ひばりがおか / たなし / はなこがねい", "・ところざわ / ほや / おおいずみ がくえん など"] },
+      { question: "しんかんせんの なまえを 3つ いえるかな？", examples: ["・はやぶさ", "・こまち", "・かがやき / のぞみ / ドクターイエロー など"] },
+      { question: "せいぶせんと つながって はしっている ちかてつは なんでしょう？", examples: ["・とうきょうメトロ ゆうらくちょうせん", "・とうきょうメトロ ふくとしんせん", "・（そのさきの とうきゅうとうよこせん・みなとみらいせん）"] },
+      { question: "『ももたろう』や『きんたろう』みたいに、なまえがついた かもつれっしゃを 2つ いえるかな？", examples: ["・EF210 ももたろう", "・EH500 きんたろう", "・EH200 ブルーサンダー / EF510 レッドサンダー など"] },
+      { question: "あかい でんしゃや しんかんせんを 3つ いえるかな？", examples: ["・しんかんせん こまち", "・レッドサンダー", "・まるのうちせん / けいきゅうでんしゃ / ロマンスカーGSE など"] },
+      { question: "きいろい でんしゃを 2つ いえるかな？", examples: ["・せいぶせん 2000けい", "・ドクターイエロー", "・そうぶせん / ぎんざせん など"] },
+      { question: "みどり・きみどりの でんしゃを 2つ いえるかな？", examples: ["・しんかんせん はやぶさ", "・やまのてせん", "・ちよだせん など"] },
+      { question: "ちかてつ（とうきょうメトロ）の せんの なまえを 2つ いえるかな？", examples: ["・ぎんざせん（きいろ）", "・まるのうちせん（あか）", "・ひびやせん / ちよだせん / ゆうらくちょうせん など"] },
+      { question: "おおさかの でんしゃを 2つ いえるかな？", examples: ["・おおさかかんじょうせん", "・はんきゅうでんしゃ（マルーン色）", "・おおさかメトロ / はんしんでんしゃ など"] },
+      { question: "モノレールや とっきゅうでんしゃで しっているものを 2つ いえるかな？", examples: ["・とうきょうモノレール / おおさかモノレール", "・ラビュー / ロマンスカー / スカイライナー など"] }
     ]
   };
+
+  // あいうえお表データ
+  const AIUEO_ROWS = [
+    {
+      title: "あ行",
+      items: [
+        { char: "あ", name: "あずさ", company: "JR東日本", image: "./images/azusa.jpg" },
+        { char: "い", name: "いせしまライナー", company: "近鉄", image: "./images/iseshima.jpg" },
+        { char: "う", name: "ウエストエクスプレスぎんが", company: "JR西日本", image: "./images/westexpress.jpg" },
+        { char: "え", name: "えのでん", company: "江ノ島電鉄", image: "./images/enoden.jpg" },
+        { char: "お", name: "おおさかかんじょうせん", company: "JR西日本", image: "./images/osakaloop.jpg" }
+      ]
+    },
+    {
+      title: "か行",
+      items: [
+        { char: "か", name: "かがやき", company: "JR東日本・JR西日本", image: "./images/kagayaki.jpg" },
+        { char: "き", name: "きんたろう", company: "JR貨物 EH500形", image: "./images/kintaro.jpg" },
+        { char: "く", name: "くろしお", company: "JR西日本", image: "./images/kuroshio.jpg" },
+        { char: "け", name: "けいおうライナー", company: "京王電鉄", image: "./images/keioliner.jpg" },
+        { char: "こ", name: "こまち", company: "JR東日本 E6系", image: "./images/komachi.jpg" }
+      ]
+    },
+    {
+      title: "さ行",
+      items: [
+        { char: "さ", name: "さふぃーるおどりこ", company: "JR東日本", image: "./images/saphir.jpg" },
+        { char: "し", name: "しきしま", company: "TRAIN SUITE 四季島", image: "./images/shikishima.jpg" },
+        { char: "す", name: "すぺーしあX", company: "東武鉄道 N100系", image: "./images/spaciax.jpg" },
+        { char: "せ", name: "せんぼくライナー", company: "南海電鉄", image: "./images/senboku.jpg" },
+        { char: "そ", name: "そにっく", company: "JR九州", image: "./images/sonic.jpg" }
+      ]
+    },
+    {
+      title: "た行",
+      items: [
+        { char: "た", name: "たまモノレール", company: "多摩都市モノレール", image: "./images/tamamonorail.jpg" },
+        { char: "ち", name: "ちゅうおうせん", company: "JR東日本 E233系", image: "./images/chuo.jpg" },
+        { char: "つ", name: "つばさ", company: "JR東日本 山形新幹線", image: "./images/tsubasa.jpg" },
+        { char: "て", name: "てつどうホビートレイン", company: "JR四国", image: "./images/hobbytrain.jpg" },
+        { char: "と", name: "ときいろ", company: "西武鉄道", image: "./images/tokiiro.jpg" }
+      ]
+    },
+    {
+      title: "な行",
+      items: [
+        { char: "な", name: "なりたエクスプレス", company: "JR東日本 E259系", image: "./images/nex.jpg" },
+        { char: "に", name: "にちりん", company: "JR九州", image: "./images/nichirin.jpg" },
+        { char: "ぬ", name: "ぬまさい", company: "（※おうちで決めた名前）", image: "./images/numasai.jpg" },
+        { char: "ね", name: "ねむろほんせん", company: "JR北海道（仮）", image: "./images/nemuro.jpg" },
+        { char: "の", name: "のぞみ", company: "JR東海・JR西日本", image: "./images/nozomi.jpg" }
+      ]
+    },
+    {
+      title: "は行",
+      items: [
+        { char: "は", name: "はやぶさ", company: "JR東日本 E5系", image: "./images/hayabusa.jpg" },
+        { char: "ひ", name: "ひのとり", company: "近鉄 80000系", image: "./images/hinotori.jpg" },
+        { char: "ふ", name: "ふくとしんせん", company: "東京メトロ", image: "./images/fukutoshin.jpg" },
+        { char: "へ", name: "べるもんた", company: "JR西日本", image: "./images/belmonta.jpg" },
+        { char: "ほ", name: "ほくと", company: "JR北海道", image: "./images/hokuto.jpg" }
+      ]
+    },
+    {
+      title: "ま行",
+      items: [
+        { char: "ま", name: "まるのうちせん", company: "東京メトロ", image: "./images/marunouchi.jpg" },
+        { char: "み", name: "みずほ", company: "JR西日本・JR九州", image: "./images/mizuho.jpg" },
+        { char: "む", name: "むさしのせん", company: "JR東日本", image: "./images/musashino.jpg" },
+        { char: "め", name: "めいてつ", company: "名古屋鉄道", image: "./images/meitetsu.jpg" },
+        { char: "も", name: "ももたろう", company: "JR貨物 EF210形", image: "./images/momotaro.jpg" }
+      ]
+    },
+    {
+      title: "や行",
+      items: [
+        { char: "や", name: "やまのてせん", company: "JR東日本 E235系", image: "./images/yamanote.jpg" },
+        null,
+        { char: "ゆ", name: "ゆふいんのもり", company: "JR九州", image: "./images/yufuin.jpg" },
+        null,
+        { char: "よ", name: "よんまんけい", company: "西武鉄道 40000系", image: "./images/seibu40000.jpg" }
+      ]
+    },
+    {
+      title: "ら行",
+      items: [
+        { char: "ら", name: "らびゅー", company: "西武鉄道 001系", image: "./images/laview.jpg" },
+        { char: "り", name: "りにあ", company: "リニア新幹線", image: "./images/linear.jpg" },
+        { char: "る", name: "るもいほんせん", company: "JR北海道", image: "./images/rumoi.jpg" },
+        { char: "れ", name: "れおらいなー", company: "西武山口線", image: "./images/leoliner.jpg" },
+        { char: "ろ", name: "ろまんすかー", company: "小田急電鉄", image: "./images/romancecar.jpg" }
+      ]
+    },
+    {
+      title: "わ行",
+      items: [
+        { char: "わ", name: "わかしお", company: "JR東日本", image: "./images/wakashio.jpg" },
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ];
 
   let currentMode = '';
   let currentList = [];
   let currentIndex = 0;
+  let currentAiueoItem = null;
 
-  // 配列をランダムにシャッフルする関数（Fisher-Yates法）
   function shuffleArray(array) {
     const arr = [...array];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -374,6 +526,7 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
   }
 
   function goHome() {
@@ -401,7 +554,6 @@
       const imgBox = document.getElementById('train-image-box');
       imgBox.innerHTML = `<img src="${item.image}" alt="でんしゃ" onerror="this.outerHTML='<div style=\\'color:#64748b;font-size:0.9rem;\\'>📷 画像準備中<br>(${item.image})</div>'">`;
 
-      // 選択肢もシャッフルして表示
       const shuffledChoices = shuffleArray(
         item.choices.map((text, idx) => ({ text, isCorrect: idx === item.answer }))
       );
@@ -424,13 +576,16 @@
     }
   }
 
-  function speakQuestion() {
+  function speakText(text) {
     window.speechSynthesis.cancel();
-    const text = document.getElementById('question-text').textContent;
     const uttr = new SpeechSynthesisUtterance(text);
     uttr.lang = 'ja-JP';
     uttr.rate = 0.9;
     window.speechSynthesis.speak(uttr);
+  }
+
+  function speakQuestion() {
+    speakText(document.getElementById('question-text').textContent);
   }
 
   function checkVisualAnswer(isCorrect) {
@@ -473,6 +628,63 @@
       playTone('fanfare');
       showScreen('screen-result');
     }
+  }
+
+  // あいうえお表の描画
+  function openAiueo() {
+    const container = document.getElementById('aiueo-container');
+    container.innerHTML = '';
+
+    AIUEO_ROWS.forEach(row => {
+      const title = document.createElement('div');
+      title.className = 'aiueo-row-title';
+      title.textContent = row.title;
+      container.appendChild(title);
+
+      const grid = document.createElement('div');
+      grid.className = 'aiueo-grid';
+
+      row.items.forEach(item => {
+        const card = document.createElement('div');
+        if (!item) {
+          card.className = 'aiueo-card empty';
+        } else {
+          card.className = 'aiueo-card';
+          card.innerHTML = `
+            <div class="aiueo-char">${item.char}</div>
+            <div class="aiueo-thumb">
+              <img src="${item.image}" alt="${item.name}" onerror="this.outerHTML='<span class=\\'aiueo-thumb-placeholder\\'>🚃</span>'">
+            </div>
+            <div class="aiueo-name">${item.name}</div>
+          `;
+          card.onclick = () => openAiueoModal(item);
+        }
+        grid.appendChild(card);
+      });
+      container.appendChild(grid);
+    });
+
+    showScreen('screen-aiueo');
+  }
+
+  function openAiueoModal(item) {
+    currentAiueoItem = item;
+    document.getElementById('aiueo-modal-char').textContent = item.char;
+    document.getElementById('aiueo-modal-name').textContent = item.name;
+    document.getElementById('aiueo-modal-company').textContent = item.company;
+    document.getElementById('aiueo-modal-img').innerHTML = `<img src="${item.image}" alt="${item.name}" onerror="this.outerHTML='<div style=\\'color:#64748b;font-size:0.9rem;\\'>📷 画像準備中<br>(${item.image})</div>'">`;
+    document.getElementById('aiueo-overlay').classList.add('show');
+    speakAiueoCurrent();
+  }
+
+  function speakAiueoCurrent() {
+    if (!currentAiueoItem) return;
+    speakText(`${currentAiueoItem.char}！${currentAiueoItem.name}`);
+  }
+
+  function closeAiueoModal() {
+    window.speechSynthesis.cancel();
+    document.getElementById('aiueo-overlay').classList.remove('show');
   }
 
   function playTone(type) {
